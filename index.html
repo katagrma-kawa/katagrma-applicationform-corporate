@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<title>カタグルマ 社内申請・ワークフローシステム</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Hiragino Sans,sans-serif;background:#f5f5f7;color:#1d1d1f;font-size:14px;line-height:1.5}
+:root{--bg:#fff;--bg2:#f5f5f7;--bg3:#e8e8ed;--bd:#dddde3;--bd2:#b8b8c0;--tx:#1d1d1f;--tx2:#555;--tx3:#999;--r:10px;--rs:7px}
+input,select,textarea,button{font-family:inherit;font-size:14px;line-height:1.5}
+input[type=text],input[type=email],input[type=date],input[type=number],input[type=time],select,textarea{width:100%;padding:7px 10px;border:0.5px solid var(--bd2);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none;box-sizing:border-box}
+input:focus,select:focus,textarea:focus{border-color:#534AB7}
+textarea{resize:vertical;min-height:78px}
+
+.form-header-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.back-btn-pattern-c {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  background-color: #E5E7EB;
+  border: none;
+  border-left: 4px solid #E11D48;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-family: inherit;
+  transition: background-color 0.15s;
+  flex-shrink: 0;
+}
+.back-btn-pattern-c:hover {
+  background-color: #D1D5DB;
+}
+.back-btn-pattern-c i {
+  color: #E11D48;
+  font-weight: 700;
+}
+
+.form-title-display {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.search-container {
+  position: relative;
+  margin-bottom: 24px;
+}
+.search-container i.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tx3);
+  font-size: 18px;
+}
+.search-input {
+  padding-left: 38px !important;
+  padding-right: 38px !important;
+  height: 40px;
+  font-size: 14px;
+  border: 1px solid var(--bd2) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.search-input:focus {
+  border-color: #534AB7 !important;
+  box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.15);
+}
+.search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: var(--tx3);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.search-clear:hover {
+  background: var(--bg3);
+  color: var(--tx);
+}
+
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .forms-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .forms-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-item-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 0.5px solid var(--bd);
+  border-radius: var(--rs);
+  text-decoration: none;
+  color: var(--tx);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.form-item-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  border-color: #534AB7;
+}
+.form-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.form-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.form-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tx3);
+}
+.form-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.app-container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+.header { margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid #534AB7; }
+.header h1 { font-size: 20px; color: #1d1d1f; display: flex; align-items: center; gap: 8px; }
+.category-sec { margin-bottom: 24px; }
+.category-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.no-results { text-align: center; padding: 40px; color: var(--tx2); background: var(--bg); border-radius: var(--r); border: 0.5px solid var(--bd); }
+/* 申請を送信ボタン：クリック時の沈み込み */
+.btn-submit {
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn-submit:not(:disabled):active {
+  transform: scale(0.97) translateY(1px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState, useEffect}=React;
+const h=React.createElement;
+
+const getTodayString = () => {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+/* ─── 承認ルートマスタ ─── */
+const APPROVAL_ROUTES={
+  k1:"corp_only", k14:"corp_only", k15:"corp_only", k15_2:"corp_only", 
+  k16:"corp_only", 
+  k20:"corp_only",    // ★ K-20 を「コーポレート単体承認」に変更
+  k22:"corp_only", k23:"corp_only", 
+  k25:"manager_corp", k26:"corp_only", k27:"manager_corp", k29:"manager_corp", 
+  k30:"manager_corp", k32:"manager_corp", 
+  k33:"manager_corp", // K-33（上長 → コーポレート）
+  k34:"manager_corp", // K-34（上長 → コーポレート）
+  k35:"manager_corp", // K-35（上長 → コーポレート）
+  k37:"corp_only", k38:"corp_only", 
+  k39:"manager_corp", // K-39（上長 → コーポレート）
+  k40:"manager_corp", // K-40（上長 → コーポレート）
+  k41:"corp_only"
+};
+/* ─── カテゴリ ─── */
+const CATEGORIES=[
+  {id:"childcare_maternity",label:"育児・出産",bg:"#EEEDFE",ic:"#534AB7",lc:"#3C3489",forms:[
+    {id:"k14",code:"K-14",name:"産前・産後休暇申請書",icon:"ti-calendar-heart"},
+    {id:"k15",code:"K-15",name:"育児休業申請書",icon:"ti-baby-carriage"},
+    {id:"k15_2",code:"K-15-2",name:"（出生時）育児休業申請書",icon:"ti-baby"},
+    {id:"k27",code:"K-27",name:"出生時育児休業中の就業可能日等申出・変更申出書",icon:"ti-calendar-stats"},
+    {id:"k29",code:"K-29",name:"育児短時間勤務申出書",icon:"ti-clock-play"},
+    {id:"k35",code:"K-35",name:"時差出勤申出書",icon:"ti-clock-share"}
+  ]},
+  {id:"both_support",label:"育児・介護共通（両立支援）",bg:"#FFF4E6",ic:"#D97706",lc:"#92400E",forms:[
+    {id:"k16",code:"K-16",name:"〔（出生時）育児・介護〕休業期間変更申請書",icon:"ti-calendar-change"},
+    {id:"k22",code:"K-22",name:"（出生時）育児・介護休業撤回届",icon:"ti-calendar-x"},
+    {id:"k32",code:"K-32",name:"所定外労働制限請求書",icon:"ti-clock-off"},
+    {id:"k33",code:"K-33",name:"時間外労働制限請求書",icon:"ti-alarm"},
+    {id:"k34",code:"K-34",name:"深夜業制限請求書",icon:"ti-moon"}
+  ]},
+  {id:"nursing_care",label:"介護",bg:"#E1F5EE",ic:"#0F6E56",lc:"#085041",forms:[
+    {id:"k20",code:"K-20",name:"介護休業申請書",icon:"ti-wheelchair"},
+    {id:"k30",code:"K-30",name:"介護短時間勤務申出書",icon:"ti-clock-pause"}
+  ]},
+  {id:"lifestyle_change",label:"ライフイベント・身上変更",bg:"#E0F2FE",ic:"#0284C7",lc:"#0369A1",forms:[
+    {id:"k23",code:"K-23",name:"慶弔見舞金申請書",icon:"ti-gift"},
+    {id:"k26",code:"K-26",name:"結婚に伴う身上申出届",icon:"ti-heart-handshake"},
+    {id:"k41",code:"K-41",name:"iDeCo事業者払込開始・変更申請書",icon:"ti-pig-money"}
+  ]},
+  {id:"work_vehicle",label:"就業・勤務・車両",bg:"#FFEDD5",ic:"#EA580C",lc:"#C2410C",forms:[
+    {id:"k25",code:"K-25",name:"副業・兼業認可申請書",icon:"ti-briefcase"},
+    {id:"k37",code:"K-37",name:"私有車業務使用申請書",icon:"ti-car-suv"},
+    {id:"k38",code:"K-38",name:"私有車使用予定申告",icon:"ti-car"},
+    {id:"k40",code:"K-40",name:"就業時間内の移動申請",icon:"ti-plane-departure"}
+  ]},
+  {id:"expense_allowance",label:"経費・手当",bg:"#FEF9C3",ic:"#CA8A04",lc:"#A16207",forms:[
+    {id:"k1",code:"K-1",name:"通勤費支給内容届出書",icon:"ti-train"},
+    {id:"k39",code:"K-39",name:"宿泊費上限超過申請",icon:"ti-hotel-service"}
+  ]}
+];
+
+const DEPTS=["開発","マーケティング・セールス","カスタマーサクセス","コーポレート"];
+
+/* ─── スタイル定数 ─── */
+const card={background:"var(--bg)",border:"0.5px solid var(--bd)",borderRadius:"var(--r)",padding:"18px 20px",marginBottom:"12px"};
+const secTit={fontSize:"11px",fontWeight:700,color:"var(--tx2)",letterSpacing:".06em",textTransform:"uppercase",paddingBottom:"9px",borderBottom:"0.5px solid var(--bd)",marginBottom:"14px"};
+const inp={width:"100%",padding:"7px 10px",fontSize:"14px",border:"0.5px solid var(--bd2)",borderRadius:"var(--rs)",background:"var(--bg)",color:"var(--tx)",boxSizing:"border-box"};
+const row2={display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"};
+const fd={marginBottom:"12px"};
+const hint={fontSize:"12px",color:"var(--tx2)",background:"var(--bg2)",borderRadius:"var(--rs)",padding:"7px 10px",marginTop:"4px"};
+const sub={background:"var(--bg2)",border:"0.5px solid var(--bd)",borderRadius:"var(--rs)",padding:"12px 14px",marginBottom:"12px"};
+const warn={fontSize:"12px",color:"#854F0B",marginTop:"4px",lineHeight:"1.45"};
+
+/* ─── 共通コンポーネント ─── */
+function F({label,req,hint:ht,children}){
+  return h("div",{style:fd},
+    label&&h("label",{style:{display:"block",fontSize:"13px",color:"var(--tx2)",marginBottom:"4px"}},
+      label, req&&h("span",{style:{color:"#A32D2D",marginLeft:"2px"}},"*")),
+    children,
+    ht&&h("div",{style:hint},ht)
+  );
+}
+function Inp(p){return h("input",{style:inp,...p});}
+function Txta(p){return h("textarea",{style:{...inp,resize:"vertical",minHeight:"76px"},...p});}
+function Sel({children, ...p}){return h("select",{style:inp,...p},children);}
+
+function RadioG({name,opts,val,onChange}){
+  return h("div",{style:{display:"flex",flexDirection:"column",gap:"7px"}},
+    opts.map(o=>h("label",{key:o,style:{display:"flex",alignItems:"center",gap:"7px",fontSize:"14px",cursor:"pointer"}},
+      h("input",{type:"radio",name,value:o,checked:val===o,onChange:()=>onChange(o),style:{accentColor:"#534AB7",width:"15px",height:"15px",flexShrink:0}}),o
+    ))
+  );
+}
+
+function Chk({label,checked,onChange,req}){
+  return h("label",{style:{display:"flex",alignItems:"flex-start",gap:"8px",fontSize:"13px",cursor:"pointer",marginBottom:"8px",color:"var(--tx)",lineHeight:"1.4"}},
+    h("input",{type:"checkbox",checked,onChange:e=>onChange(e.target.checked),style:{accentColor:"#534AB7",marginTop:"3px",width:"15px",height:"15px",flexShrink:0}}),
+    h("span",null,label,req&&h("span",{style:{color:"#A32D2D",marginLeft:"2px"}},"*"))
+  );
+}
+
+function RouteBadge({id}){
+  const is2=APPROVAL_ROUTES[id]==="manager_corp";
+  return h("div",{style:{display:"inline-flex",alignItems:"center",gap:"5px",fontSize:"12px",
+    background:is2?"#EEEDFE":"#E1F5EE",color:is2?"#534AB7":"#0F6E56",
+    borderRadius:"20px",padding:"4px 12px",marginBottom:"16px"}},
+    h("i",{className:"ti ti-git-branch"}),
+    is2?"2段階承認：上長 → コーポレート":"1段階承認：コーポレート"
+  );
+}
+
+function ApCard({v,s}){
+  return h("div",{style:card},
+    h("div",{style:secTit},"申請者情報"),
+    h("div",{style:row2},
+      h(F,{label:"氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 太郎",value:v.name,onChange:e=>s("name",e.target.value)})),
+      h(F,{label:"申請日",req:true},h(Inp,{type:"date",value:v.applyDate || getTodayString(),onChange:e=>s("applyDate",e.target.value)}))
+    ),
+    h(F,{label:"部門",req:true},
+      h(Sel,{value:v.dept,onChange:e=>s("dept",e.target.value)},
+        h("option",{value:""},"選択してください"),
+        DEPTS.map(d=>h("option",{key:d,value:d},d))
+      )
+    ),
+    h(F,{label:"メールアドレス",req:true},
+      h(Inp,{
+        type:"email",
+        name:"email",           // ★対策①: name属性を明示（ブラウザへの強力なヒントになります）
+        autoComplete:"username email", // ★対策②: 確実にプロファイルを呼び出すための重ね掛け
+        placeholder:"例：taro@katagrma.co.jp",
+        value:v.email,
+        onChange:e=>s("email",e.target.value)
+      })
+    )
+  );
+}
+// 子の状況（氏名とフリガナを分割、生年月日文言切替）
+function ChildCard({v,s,omitLabelExt=false}){
+  return h("div",{style:card},
+    h("div",{style:secTit},"休業・申請に係る子の状況"),
+    h("div",{style:row2},
+      h(F,{label:"氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 華子",value:v.childName||"",onChange:e=>s("childName",e.target.value)})),
+      h(F,{label:"フリガナ",req:true},h(Inp,{placeholder:"例：カタグルマ ハナコ",value:v.childFurigana||"",onChange:e=>s("childFurigana",e.target.value)}))
+    ),
+    h("div",{style:row2},
+      h(F,{label:omitLabelExt ? "生年月日" : "生年月日（出産予定日含む）",req:true},h(Inp,{type:"date",value:v.childBirth||"",onChange:e=>s("childBirth",e.target.value)})),
+      h(F,{label:"本人との続柄",req:true},h(Inp,{placeholder:"例：長女",value:v.childRelation||"",onChange:e=>s("childRelation",e.target.value)}))
+    ),
+    h("div",{style:row2},
+      h(F,{label:"養子縁組成立日（養子の場合）"},h(Inp,{type:"date",value:v.adoptionDate||"",onChange:e=>s("adoptionDate",e.target.value)})),
+      h(F,{label:"特別養子縁組等の監護・委託完了日"},h(Inp,{type:"date",value:v.specialAdoptionDate||"",onChange:e=>s("specialAdoptionDate",e.target.value)}))
+    )
+  );
+}
+
+// まだ生まれていない場合
+function PregCard({v,s}){
+  return h("div",{style:{...sub,marginTop:0}},
+    h("p",{style:{fontSize:"12px",color:"var(--tx2)",fontWeight:500,marginBottom:"8px"}},"子がまだ生まれていない場合（出産予定者の状況）"),
+    h("div",{style:row2},
+      h(F,{label:"出産予定日"},h(Inp,{type:"date",value:v.expectedBirth||"",onChange:e=>s("expectedBirth",e.target.value)})),
+      h(F,{label:"出産予定者との続柄"},h(Inp,{placeholder:"例：長女",value:v.expectedRelation||"",onChange:e=>s("expectedRelation",e.target.value)}))
+    )
+  );
+}
+
+// 介護用の共通インプットコンポーネント（生年月日なし・正しい構成）
+function NursingFormBlock({v,s,typeLabel="休業"}) {
+  return h("div",null,
+    h("div",{style:card},
+      h("div",{style:secTit},`${typeLabel}に係る家族の状況`),
+      h("div",{style:row2},
+        h(F,{label:"氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 一子",value:v.familyName||"",onChange:e=>s("familyName",e.target.value)})),
+        h(F,{label:"本人との続柄",req:true},h(Inp,{placeholder:"例: 母",value:v.relation||"",onChange:e=>s("relation",e.target.value)}))
+      ),
+      h(F,{label:"介護を必要とする理由",req:true},
+        h(Txta,{placeholder:"常時介護を必要とする状態及び具体的な理由を記述してください",value:v.nursingReason||"",onChange:e=>s("nursingReason",e.target.value)})
+      )
+    ),
+    h("div",{style:card},
+      h("div",{style:secTit},`${typeLabel}の期間`),
+      h("div",{style:row2},
+        h(F,{label:"開始日",req:true},h(Inp,{type:"date",value:v.startDate||"",onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"終了予定日",req:true},h(Inp,{type:"date",value:v.endDate||"",onChange:e=>s("endDate",e.target.value)}))
+      )
+    ),
+    h("div",{style:card},
+      h("div",{style:secTit},"申出に係る状況"),
+      h("div",{style:{display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px", alignItems:"end"}},
+        h(F,{label:`対象の家族について、これまでの${typeLabel}をした回数`,req:true},
+          h(Inp,{type:"number", min:"0", placeholder:"回数", value:v.historyCount||"", onChange:e=>s("historyCount",e.target.value)})
+        ),
+        h(F,{label:`合計日数`,req:true},
+          h(Inp,{type:"number", min:"0", placeholder:"日数", value:v.historyDays||"", onChange:e=>s("historyDays",e.target.value)})
+        )
+      ),
+      h("div",{style:{marginTop:"14px"}},
+        h(F,{label:`対象の家族について${typeLabel}の申出を撤回したことが`,req:true},
+          h(RadioG,{
+            name:"hasWithdrawal",
+            opts:[`ない`,`ある`],
+            val:v.hasWithdrawal||"",
+            onChange:val=>s("hasWithdrawal",val)
+          })
+        ),
+        v.hasWithdrawal===`ある` && h(F,{label:"撤回回数"},
+          h(Inp,{type:"number", min:"1", placeholder:"例: 1", value:v.withdrawalCount||"", onChange:e=>s("withdrawalCount",e.target.value)})
+        )
+      ),
+      h(F,{label:"既に２回連続して撤回した場合、再度申出の理由"},
+        h(Txta,{placeholder:"撤回後に再度申し出る正当な理由を具体的に記入してください",value:v.reApplyReason||"",onChange:e=>s("reApplyReason",e.target.value)})
+      )
+    )
+  );
+}
+
+function Actions({onBack,onSubmit,disabled,formValues,isSubmitting}){
+  const btn={padding:"8px 20px",fontSize:"13px",borderRadius:"var(--rs)",cursor:"pointer",fontFamily:"inherit"};
+  const submitDisabled = disabled || isSubmitting;
+  const submitBg = isSubmitting ? "#93C5FD" : (disabled ? "#b8b8c0" : "#534AB7");
+  return h("div",{style:{display:"flex",gap:"10px",justifyContent:"flex-end",marginTop:"18px"}},
+    h("button",{style:{...btn,border:"0.5px solid var(--bd2)",background:"var(--bg)",color:"var(--tx)"},onClick:onBack},"キャンセル"),
+    h("button",{
+      className:"btn-submit",
+      style:{...btn,border:"none",background:submitBg,color:"#fff",cursor:submitDisabled?"not-allowed":"pointer"},
+      onClick:()=>{ if(!submitDisabled) onSubmit(formValues); },
+      disabled:submitDisabled
+    },
+      isSubmitting
+        ? h("span",{style:{display:"flex",alignItems:"center",gap:"5px"}},
+            "⏳ 送信中..."
+          )
+        : h("span",{style:{display:"flex",alignItems:"center",gap:"5px"}},
+            "申請を送信",h("i",{className:"ti ti-send",style:{fontSize:"13px"}})
+          )
+    )
+  );
+}
+
+/* ═══ 各種個別の入力フォーム定義 ═══ */
+
+// K-14 産前・産後休暇申請書
+function FormK14({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",timing:"産前",expectedDate:"",birthDate:"",maternityStart:"",maternityDays:"",postEnd:"",postDays:"",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k14"}),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"申請内容"),
+      h(F,{label:"申請時期",req:true},h(RadioG,{name:"timing",opts:["産前","産後"],val:v.timing,onChange:val=>s("timing",val)})),
+      h("div",{style:row2},
+        h(F,{label:"出産予定日",req:true},h(Inp,{type:"date",value:v.expectedDate,onChange:e=>s("expectedDate",e.target.value)})),
+        h(F,{label:"出産日（産後申請時）"},h(Inp,{type:"date",value:v.birthDate,onChange:e=>s("birthDate",e.target.value)}))
+      ),
+      h("div",{style:row2},
+        h(F,{label:"産前休暇 開始日"},h(Inp,{type:"date",value:v.maternityStart,onChange:e=>s("maternityStart",e.target.value)})),
+        h(F,{label:"産前休暇 日数（日間）"},h(Inp,{type:"number",min:"0",placeholder:"例：42",value:v.maternityDays,onChange:e=>s("maternityDays",e.target.value)}))
+      ),
+      h("div",{style:row2},
+        h(F,{label:"産後休暇 終了日"},h(Inp,{type:"date",value:v.postEnd,onChange:e=>s("postEnd",e.target.value)})),
+        h(F,{label:"産後休暇 日数（日間）"},h(Inp,{type:"number",min:"0",placeholder:"例：56",value:v.postDays,onChange:e=>s("postDays",e.target.value)}))
+      ),
+      h("div",{style:hint},"産前休業：出産予定日を含む6週間（双子以上は14週間）以内 ／ 産後休業：産後8週間以内（例外として、産後6週経過後に医師が認めた場合は就業可能）"),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-15 育児休業申請書
+function FormK15({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",childName:"",childFurigana:"",childBirth:"",childRelation:"",adoptionDate:"",specialAdoptionDate:"",expectedBirth:"",expectedRelation:"",startDate:"",endDate:"",start2:"",end2:"",contact:"",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k15"}),
+    h(ApCard,{v,s}),
+    h(ChildCard,{v,s,omitLabelExt:true}),
+    h(PregCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"休業期間"),
+      h("div",{style:row2},
+        h(F,{label:"1回目 開始予定日",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"1回目 終了予定日",req:true},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+      ),
+      h("div",{style:{...sub,marginTop:"8px"}},
+        h("p",{style:{fontSize:"12px",color:"#534AB7",fontWeight:600,marginBottom:"6px"}},"※１回目と２回目を一括で申し出る場合に記載（２回目を後日申し出ることも可能）"),
+        h("div",{style:row2},
+          h(F,{label:"2回目 開始予定日"},h(Inp,{type:"date",value:v.start2,onChange:e=>s("start2",e.target.value)})),
+          h(F,{label:"2回目 終了予定日"},h(Inp,{type:"date",value:v.end2,onChange:e=>s("end2",e.target.value)}))
+        )
+      ),
+      h(F,{label:"休業中の連絡先（社内チャット以外の場合）"},h(Inp,{placeholder:"例：xxx@gmail.com",value:v.contact,onChange:e=>s("contact",e.target.value)})),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)})),
+      h("p",{style:warn},"育児休業開始予定日の１週間前までに申出ることにより、育児休業開始予定日の繰上げ変更を、また、育児休業を終了しようとする日（以下「育児休業終了予定日」という。）の１か月前（第５条４項から第７項に基づく休業をしている場合は、２週間前）までに申出ることにより、育児休業終了予定日の繰下げ変更を行うことができる。")
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-15-2 （出生時）育児休業申請書
+function FormK15_2({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",childName:"",childFurigana:"",childBirth:"",childRelation:"",adoptionDate:"",specialAdoptionDate:"",expectedBirth:"",expectedRelation:"",startDate:"",endDate:"",start2:"",end2:"",contact:"",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k15_2"}),
+    h(ApCard,{v,s}),
+    h(ChildCard,{v,s,omitLabelExt:true}),
+    h(PregCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"休業期間（出生後8週間以内・最大28日）"),
+      h("div",{style:row2},
+        h(F,{label:"1回目 開始日",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"1回目 終了予定日",req:true},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+      ),
+      h("div",{style:sub},
+        h("p",{style:{fontSize:"12px",color:"var(--tx2)",marginBottom:"8px"}},"2回目（分割取得の場合）"),
+        h("div",{style:row2},
+          h(F,{label:"2回目 開始日"},h(Inp,{type:"date",value:v.start2,onChange:e=>s("start2",e.target.value)})),
+          h(F,{label:"2回目 終了予定日"},h(Inp,{type:"date",value:v.end2,onChange:e=>s("end2",e.target.value)}))
+        )
+      ),
+      h(F,{label:"休業中の連絡先（社内チャット以外の場合）"},h(Inp,{placeholder:"例：xxx@gmail.com",value:v.contact,onChange:e=>s("contact",e.target.value)})),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)})),
+      h("p",{style:warn},"期間：出生後８週間以内のうち４週間（２８日）を限度\n出生時育児休業開始予定日の１週間前までに申出ることにより、出生時育児休業開始予定日の繰上げ変更を休業１回につき１回、また、出生時育児休業終了予定日の２週間前までに申出ることにより、出生時育児休業終了予定日の２週間前までに申出ることにより、出生時育児休業終了予定日の繰下げ変更を休業１回につき１回行うことができる")
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-16 〔（出生時）育児・介護〕休業期間変更申請書
+function FormK16({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",leaveType:"出生時育児休業",originalApplyDate:"",changeKind:"開始日の変更",originalDate:"",newDate:"",newEndDate:"",notes:"",chk1:false,chk2:false});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k16"}),
+    h("div",{style:{...card, background:"#F0FDF4", borderColor:"#BBF7D0", color:"#166534"}},
+      h("p",{style:{fontWeight:"600", fontSize:"13px", marginBottom:"4px"}},"申請内容は法令および社内規程に基づき審査され、会社より決定内容を通知します。"),
+      h("p",{style:{fontSize:"12px"}},"※変更には回数・期限・理由に関する制限があります"),
+      h("p",{style:{fontSize:"12px"}},"※特に延長（1歳6か月・2歳）および出生時育児休業は要件に注意してください")
+    ),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"変更対象の休業種別"),
+      h(F,{label:"休業の種別",req:true},h(RadioG,{name:"leaveType",opts:["出生時育児休業","育児休業","介護休業"],val:v.leaveType,onChange:val=>s("leaveType",val)})),
+      h(F,{label:"当初の申出日",req:true},h(Inp,{type:"date",value:v.originalApplyDate,onChange:e=>s("originalApplyDate",e.target.value)}))
+    ),
+    h("div",{style:card},
+      h("div",{style:secTit},"変更内容"),
+      h(F,{label:"変更の種別",req:true},h(RadioG,{name:"changeKind",opts:["開始日の変更","終了日の変更","期間の延長","期間の短縮"],val:v.changeKind,onChange:val=>s("changeKind",val)})),
+      h("div",{style:row2},
+        h(F,{label:"変更後の希望休業取得予定日（開始日）", hint:"休業期間中の終了日の変更申請の場合は、実際の開始日を記載してください", req:true},
+          h(Inp,{type:"date",value:v.originalDate,onChange:e=>s("originalDate",e.target.value)})
+        ),
+        h(F,{label:"変更後の希望休業取得予定日（終了日）",req:true},
+          h(Inp,{type:"date",value:v.newDate,onChange:e=>s("newDate",e.target.value)})
+        )
+      ),
+      h(F,{label:"変更の理由・備考", req:true},h(Txta,{placeholder:"理由を明確に記載してください",value:v.notes,onChange:e=>s("notes",e.target.value)})),
+      h("div",{style:{marginTop:"14px",padding:"12px",background:"#FFF9E6",borderRadius:"var(--rs)",border:"0.5px solid #FFE0B2",marginBottom:"14px"}},
+        h("p",{style:{fontSize:"12px",fontWeight:700,color:"#B78103",marginBottom:"6px"}},"※ 育児休業給付金の支給対象期間延長を希望する場合は、以下の書類の提出が必要になります。"),
+        h("p",{style:{fontSize:"12px",color:"var(--tx2)",lineHeight:"1.5",whiteSpace:"pre-wrap"}},
+          "・ 育児休業給付金支給対象期間延長事由認定申告書\n・市区町村に保育所等の利用申し込みを行ったときの申込書の写し\n・市区町村が発行する保育所等の利用ができない旨の通知（入所保留通知書、入所不承諾通知書など）"
+        )
+      ),
+      h(F,{label:"確認事項",req:true},
+        h("div",null,
+          h(Chk,{label:"【育児休業対象】1歳6か月または2歳までの延長申請の場合、保育所等に入所できない等の要件を満たしていることを確認しました",checked:v.chk1,onChange:val=>s("chk1",val),req:false}),
+          h(Chk,{label:"【全員】本申請が社内規程および法令上の制限（回数・期限・要件）に従って審査されることを理解しています",checked:v.chk2,onChange:val=>s("chk2",val),req:false})
+        )
+      )
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-27 出生時育児休業中の就業可能日等申出・変更申出書
+function FormK27({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",applyKind:"新規申出",leaveStart:"",leaveEnd:"",workDatesText:"",notes:"",chk1:false,chk2:false,chk3:false,chk4:false,chk5:false});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k27"}),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"申出区分"),
+      h(F,{label:"本申出の種別",req:true},h(RadioG,{name:"applyKind",opts:["新規申出","変更申出"],val:v.applyKind,onChange:val=>s("applyKind",val)}))
+    ),
+    h("div",{style:card},
+      h("div",{style:secTit},"出生時育児休業期間"),
+      h("div",{style:row2},
+        h(F,{label:"出生時育児休業取得予定日(開始日)",req:true},h(Inp,{type:"date",value:v.leaveStart,onChange:e=>s("leaveStart",e.target.value)})),
+        h(F,{label:"出生時育児休業取得予定日(終了日)",req:true},h(Inp,{type:"date",value:v.leaveEnd,onChange:e=>s("leaveEnd",e.target.value)}))
+      )
+    ),
+    h("div",{style:card},
+      h("div",{style:secTit},"就業可能日等の自由記述"),
+      h(F,{label:"就業可能日",req:true,hint:"【注意】変更申出の場合は当初申出から変更がない期間も含めて再記述してください。"},
+        h(Txta,{placeholder:"記入例：\n・2026年4月3日 (金) 9:00-13:00\n・2026年4月8日 (水) 15:00-18:00",value:v.workDatesText,onChange:e=>s("workDatesText",e.target.value)})
+      ),
+      h(F,{label:"確認事項",req:true},
+        h("div",null,
+          h("p",{style:{fontSize:"13px",fontWeight:600,color:"var(--tx)",marginBottom:"6px"}},"本申出に基づく就業は、以下の上限の範囲内で行われることを理解しています。"),
+          h("div",{style:{paddingLeft:"12px",marginBottom:"8px"}},
+            h(Chk,{label:"就業日数：所定労働日数の半分以下",checked:v.chk1,onChange:val=>s("chk1",val),req:false}),
+            h(Chk,{label:"就業時間：所定労働時間の半分以下",checked:v.chk2,onChange:val=>s("chk2",val),req:false}),
+            h(Chk,{label:"休業開始日および終了日の就業は所定労働時間未満",checked:v.chk3,onChange:val=>s("chk3",val),req:false})
+          ),
+           h(Chk,{label:"本申出は任意であり、会社から就業を強制されるものではないことを理解しています",checked:v.chk4,onChange:val=>s("chk4",val),req:false}),
+           h(Chk,{label:"申出内容の変更または撤回を希望する場合は、休業前日までに別途申出を行うことを理解しています",checked:v.chk5,onChange:val=>s("chk5",val),req:false})
+        )
+      ),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-29 育児短時間勤務申出書
+function FormK29({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",childName:"",childFurigana:"",childBirth:"",childRelation:"",adoptionDate:"",specialAdoptionDate:"",startDate:"",endDate:"",workTimeText:"",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k29"}),
+    h(ApCard,{v,s}),
+    h(ChildCard,{v,s,omitLabelExt:false}),
+    h("div",{style:card},
+      h("div",{style:secTit},"短時間勤務の期間および時間"),
+      h("div",{style:row2},
+        h(F,{label:"開始希望日",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"終了予定日",req:true},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+      ),
+      h(F,{label:"希望する勤務時間内容",req:true,hint:"例：9:00〜16:00（休憩60分、実働6時間）"},
+        h(Inp,{placeholder:"希望時間を記載",value:v.workTimeText,onChange:e=>s("workTimeText",e.target.value)})
+      ),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-35 時差出勤申出書
+function FormK35({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",childName:"",childFurigana:"",childBirth:"",childRelation:"",adoptionDate:"",specialAdoptionDate:"",startDate:"",endDate:"",pattern:"パターンA",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k35"}),
+    h(ApCard,{v,s}),
+    h(ChildCard,{v,s,omitLabelExt:false}),
+    h("div",{style:card},
+      h("div",{style:secTit},"時差出勤の詳細"),
+      h("div",{style:row2},
+        h(F,{label:"開始日",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"終了予定日",req:true},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+      ),
+      h(F,{label:"希望勤務パターン",req:true},
+        h(RadioG,{name:"pattern",opts:["パターンA (8:00〜17:00)","パターンB (8:30〜17:30)","パターンC (9:30〜18:30)"],val:v.pattern,onChange:val=>s("pattern",val)})
+      ),
+      h(F,{label:"理由・備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-22 （出生時）育児・介護休業撤回届
+function FormK22({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",applyType:"出生時育児休業",applyDateOriginal:"",periodStart:"",periodEnd:"",notes:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k22"}),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"撤回届の詳細"),
+      h(F,{label:"撤回する申出の種別",req:true},h(RadioG,{name:"applyType",opts:["出生時育児休業","育児休業","介護休業"],val:v.applyType,onChange:val=>s("applyType",val)})),
+      h(F,{label:"もとの申出を行った日付",req:true},h(Inp,{type:"date",value:v.applyDateOriginal,onChange:e=>s("applyDateOriginal",e.target.value)})),
+      h("div",{style:row2},
+        h(F,{label:"撤回対象の開始日"},h(Inp,{type:"date",value:v.periodStart,onChange:e=>s("periodStart",e.target.value)})),
+        h(F,{label:"撤回対象の終了日"},h(Inp,{type:"date",value:v.periodEnd,onChange:e=>s("periodEnd",e.target.value)}))
+      ),
+      h(F,{label:"撤回の具体的な理由",req:true},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-32 / K-33 / K-34 制限請求用コンポーネント（「添付」文字削除および育児・介護の切り替え枠最適化）
+function BaseFormRestriction({id,onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    category:"育児",
+    childName:"",childFurigana:"",childBirth:"",childRelation:"",
+    familyName:"",familyFurigana:"",familyBirth:"",relation:"",nursingReason:"",
+    startDate:"",endDate:"",notes:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id}),
+    h(ApCard,{v,s}),
+    
+    h("div",{style:card},
+      h("div",{style:secTit},"請求区分"),
+      h(F,{label:"区分を選択してください",req:true},
+        h(RadioG,{name:"category",opts:["育児","介護"],val:v.category,onChange:val=>s("category",val)})
+      )
+    ),
+
+    v.category === "育児" ? h("div",{style:card},
+      h("div",{style:secTit},"請求に係る子の状況"),
+      h("div",{style:row2},
+        h(F,{label:"子の氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 華子",value:v.childName,onChange:e=>s("childName",e.target.value)})),
+        h(F,{label:"フリガナ",req:true},h(Inp,{placeholder:"例：カタグルマ ハナコ",value:v.childFurigana,onChange:e=>s("childFurigana",e.target.value)}))
+      ),
+      h("div",{style:row2},
+        h(F,{label:"生年月日（出産予定日含む）",req:true},h(Inp,{type:"date",value:v.childBirth,onChange:e=>s("childBirth",e.target.value)})),
+        h(F,{label:"本人との続柄",req:true},h(Inp,{placeholder:"例：長女",value:v.childRelation,onChange:e=>s("childRelation",e.target.value)}))
+      )
+    ) : h("div",{style:card},
+      h("div",{style:secTit},"請求に係る家族の状況"),
+      h("div",{style:row2},
+        h(F,{label:"対象家族の氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 一子",value:v.familyName,onChange:e=>s("familyName",e.target.value)})),
+        h(F,{label:"フリガナ",req:true},h(Inp,{placeholder:"例：カタグルマ イチコ",value:v.familyFurigana,onChange:e=>s("familyFurigana",e.target.value)}))
+      ),
+      h("div",{style:row2},
+        h(F,{label:"生年月日",req:true},h(Inp,{type:"date",value:v.familyBirth,onChange:e=>s("familyBirth",e.target.value)})),
+        h(F,{label:"本人との続柄",req:true},h(Inp,{placeholder:"例：母",value:v.relation,onChange:e=>s("relation",e.target.value)}))
+      ),
+      h(F,{label:"常時介護を必要とする状態",req:true},
+        h(Txta,{placeholder:"常時介護を必要とする状態について記入してください",value:v.nursingReason,onChange:e=>s("nursingReason",e.target.value)})
+      )
+    ),
+
+    h("div",{style:card},
+      h("div",{style:secTit},"制限請求内容"),
+      h("div",{style:{...warn, color:"#A32D2D", fontWeight:"600", marginBottom:"10px"}},"※制限開始予定日の1か月前までに請求をすること"),
+      h("div",{style:row2},
+        h(F,{label:"制限開始日",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)})),
+        h(F,{label:"制限終了日",req:true},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+      ),
+      h(F,{label:"備考"},h(Txta,{value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+function FormK32({onBack,onSubmit,isSubmitting}){ return h(BaseFormRestriction,{id:"k32",onBack,onSubmit,isSubmitting}); }
+function FormK33({onBack,onSubmit,isSubmitting}){ return h(BaseFormRestriction,{id:"k33",onBack,onSubmit,isSubmitting}); }
+function FormK34({onBack,onSubmit,isSubmitting}){ return h(BaseFormRestriction,{id:"k34",onBack,onSubmit,isSubmitting}); }
+
+// K-20 介護休業申請書（正しい個別構成）
+function FormK20({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",familyName:"",relation:"",nursingReason:"",startDate:"",endDate:"",historyCount:"",historyDays:"",hasWithdrawal:"ない",withdrawalCount:"",reApplyReason:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k20"}),
+    h(ApCard,{v,s}),
+    h(NursingFormBlock,{v,s,typeLabel:"休業"}),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-30 介護短時間勤務申出書（正しい個別構成：休業を「短時間勤務」へ置き換え）
+function FormK30({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",familyName:"",relation:"",nursingReason:"",startDate:"",endDate:"",historyCount:"",historyDays:"",hasWithdrawal:"ない",withdrawalCount:"",reApplyReason:"",workTimeText:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k30"}),
+    h(ApCard,{v,s}),
+    h(NursingFormBlock,{v,s,typeLabel:"短時間勤務"}),
+    h("div",{style:card},
+      h("div",{style:secTit},"短時間勤務の勤務時間内容"),
+      h(F,{label:"希望する勤務時間内容",req:true,hint:"例：10:00〜17:00（休憩60分）"},
+        h(Inp,{placeholder:"希望時間を記載してください",value:v.workTimeText,onChange:e=>s("workTimeText",e.target.value)})
+      )
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-23 慶弔見舞金申請書 (項目・添付書類修正版)
+function FormK23({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    requestType:"結婚祝金", // 申請する項目（初期値）
+    // 結婚祝金
+    marriageDate:"",spouseName:"",
+    // 出産祝金
+    birthDate:"",childInfo:"",
+    // 職場復帰祝金
+    leavePeriod:"",returnDate:"",
+    // 死亡弔慰金
+    deceasedDate:"",relationType:"配偶者",
+    // 共通確認
+    bankAccount:"給与振込口座と同じ",attachConfirm:"",notes:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id:"k23"}),
+    h(ApCard,{v,s}),
+    
+    // 【セクション 1】申請項目の選択
+    h("div",{style:card},
+      h("div",{style:secTit},"申請項目の選択"),
+      h(F,{label:"申請する項目",req:true},
+        h(RadioG,{
+          name:"requestType",
+          opts:["結婚祝金","出産祝金","職場復帰祝金","死亡弔慰金"],
+          val:v.requestType,
+          onChange:val=>s("requestType",val)
+        })
+      )
+    ),
+
+   // 【セクション 2】結婚祝金 詳細（横並び修正版）
+    v.requestType==="結婚祝金" && h("div",{style:card},
+      h("div",{style:secTit},"結婚祝金 詳細"),
+      
+      // 2つの項目を横並びにするコンテナを追加
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"入籍日または挙式日",req:true},h(Inp,{type:"date",value:v.marriageDate,onChange:e=>s("marriageDate",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"配偶者の氏名（ふりがな）",req:true},h(Inp,{placeholder:"例：山田 花子（やまだ はなこ）",value:v.spouseName,onChange:e=>s("spouseName",e.target.value)}))
+        )
+      )
+    ),
+// 【セクション 3】出産祝金 詳細 (氏名・続柄を枠分割＋横並びへ修正)
+    v.requestType==="出産祝金" && h("div",{style:card},
+      h("div",{style:secTit},"出産祝金 詳細"),
+      h(F,{label:"出産日",req:true},h(Inp,{type:"date",value:v.birthDate,onChange:e=>s("birthDate",e.target.value)})),
+      
+      // 氏名と続柄を横並びにするフレックスコンテナ
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"生まれたお子様の氏名（ふりがな）",req:true},
+            h(Inp,{placeholder:"例：山田 太郎（やまだ たろう）",value:v.childName,onChange:e=>s("childName",e.target.value)})
+          )
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"続柄",req:true},
+            h(Inp,{placeholder:"例：長男、長女など",value:v.childRelation,onChange:e=>s("childRelation",e.target.value)})
+          )
+        )
+      )
+    ),
+
+  // 【セクション 4】職場復帰祝金 詳細（横並び修正版）
+    v.requestType==="職場復帰祝金" && h("div",{style:card},
+      h("div",{style:secTit},"職場復帰祝金 詳細"),
+      
+      // 2つの項目を横並びにするコンテナを追加
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"休職期間（産休・育休など）",req:true},h(Inp,{placeholder:"例）2025/04/01 〜 2026/03/31",value:v.leavePeriod,onChange:e=>s("leavePeriod",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"職務復帰日",req:true},h(Inp,{type:"date",value:v.returnDate,onChange:e=>s("returnDate",e.target.value)}))
+        )
+      )
+    ),
+// 【セクション 5】死亡弔慰金 詳細（日付枠ハーフサイズ版）
+    v.requestType==="死亡弔慰金" && h("div",{style:card},
+      h("div",{style:secTit},"死亡弔慰金 詳細"),
+      
+      // 日付の入力枠を囲む div に「横幅半分」のスタイルを指定します
+      h("div",{style:{maxWidth:"calc(50% - 6px)"}},
+        h(F,{label:"ご不幸のあった日（逝去日）",req:true},h(Inp,{type:"date",value:v.deceasedDate,onChange:e=>s("deceasedDate",e.target.value)}))
+      ),
+      
+      h(F,{label:"従業員との続柄",req:true},
+        h(RadioG,{
+          name:"relationType",
+          opts:["配偶者","子","実父母","配偶者の父母","祖父母・兄弟姉妹"],
+          val:v.relationType,
+          onChange:val=>s("relationType",val)
+        })
+      )
+    ),
+    // 【セクション 6】振込先口座情報・添付書類確認
+    h("div",{style:card},
+      h("div",{style:secTit},"振込先口座情報・添付書類確認"),
+      h(F,{label:"支給金の振込先口座",req:true},
+        h(RadioG,{name:"bankAccount",opts:["給与振込口座と同じ","別の口座を希望する（備考欄に口座情報を記載してください）"],val:v.bankAccount,onChange:val=>s("bankAccount",val)})
+      ),
+      h(F,{
+        label:"添付書類（証明書等）の提出確認",
+        req:true,
+        hint:h("div",null,
+          h("p",{style:{marginBottom:"6px"}},"前項の慶弔見舞金を受けようとするときは、申請事由が発生した事実を証明できる書類（画像）をコーポレート室宛てにSlackまたはメールで提出してください。"),
+          h("p",{style:{marginLeft:"10px",textIndent:"-10px"}},"・結婚祝金 ・・・ 結婚証明書、婚姻届など"),
+          h("p",{style:{marginLeft:"10px",textIndent:"-10px"}},"・出産祝金 ・・・ 出産手当支給申請書の控え、母子手帳の該当項など"),
+          h("p",{style:{marginLeft:"10px",textIndent:"-10px"}},"・職場復帰祝金 ・・・ 復帰日の出退勤状況が分かる書類（画像）"),
+          h("p",{style:{marginLeft:"10px",textIndent:"-10px"}},"・死亡弔慰金 ・・・ 死亡診断書、葬儀案内書など")
+        )
+      },
+        h(RadioG,{name:"attachConfirm",opts:["了解しました（後ほど提出します）"],val:v.attachConfirm,onChange:val=>s("attachConfirm",val)})
+      ),
+      h(F,{label:"備考・特記事項（別口座希望時の情報など）"},h(Txta,{placeholder:"自由記述または別口座情報を入力してください",value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-26 結婚に伴う身上申出届 (氏名・ふりがな横並び版)
+function FormK26({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    marriageDate:"",spouseName:"",
+    nameChange:"有", // 結婚後の氏名変更の有無（初期値）
+    // 氏名変更あり
+    newName:"",newNameKana:"",businessName:"新姓",
+    // 住所等確認
+    addressChange:"無",newAddress:"",routeChange:"無",contactChange:"無",fuyoChange:"無",keichoConfirm:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id:"k26"}),
+    h(ApCard,{v,s}),
+
+ // 【セクション 1】基本情報（入籍日・氏名横並び版）
+    h("div",{style:card},
+      h("div",{style:secTit},"基本情報"),
+      
+      // 入籍日と配偶者氏名を横並びにするコンテナを追加
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"入籍日",req:true},h(Inp,{type:"date",value:v.marriageDate,onChange:e=>s("marriageDate",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"配偶者氏名",req:true},h(Inp,{placeholder:"例：カタグルマ 太郎",value:v.spouseName,onChange:e=>s("spouseName",e.target.value)}))
+        )
+      ),
+      
+      h(F,{label:"結婚後の氏名変更の有無",req:true},
+        h(RadioG,{name:"nameChange",opts:["有","無"],val:v.nameChange,onChange:val=>s("nameChange",val)})
+      )
+    ),
+    // 【セクション 2】氏名変更あり（「有」の場合のみ表示、氏名とふりがなを横並びに変更）
+    v.nameChange==="開" || v.nameChange==="有" && h("div",{style:card},
+      h("div",{style:secTit},"氏名変更あり"),
+      
+      // 氏名／ふりがなを横並びにするためのコンテナ
+      h("div",{style:{display:"flex", gap:"12px", marginBottom:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"変更後の氏名",req:true},h(Inp,{placeholder:"例：肩車 花子",value:v.newName,onChange:e=>s("newName",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"変更後の氏名（ふりがな）",req:true},h(Inp,{placeholder:"例）かたぐるま はなこ",value:v.newNameKana,onChange:e=>s("newNameKana",e.target.value)}))
+        )
+      ),
+      
+      // 補足説明
+      h("p",{style:{fontSize:"12px", color:"var(--tx2)", marginBottom:"16px", marginTop:"-4px"}}, "※freee人事労務の操作・・・従業員情報画面【本人情報】の［変更をリクエスト］許可後、情報を更新してください"),
+
+      h(F,{
+        label:"業務上の呼称",
+        req:true,
+        hint:"正式書類上は変更後の氏名を利用します（給与明細・年末調整書類等）"
+      },
+        h(RadioG,{name:"businessName",opts:["旧姓","新姓"],val:v.businessName,onChange:val=>s("businessName",val)})
+      )
+    ),
+
+    // 【セクション 3】氏名変更なし（住所等確認・共通合流セクション）
+    h("div",{style:card},
+      h("div",{style:secTit},"住所等確認"),
+      h(F,{label:"住所変更の有無",req:true},
+        h(RadioG,{name:"addressChange",opts:["有","無"],val:v.addressChange,onChange:val=>s("addressChange",val)})
+      ),
+      // 住所変更「有」の場合のみ入力可能
+      v.addressChange==="有" && h(F,{
+        label:"変更後の住所",
+        hint:"※freee人事労務の操作・・・従業員情報画面【本人情報】の［変更をリクエスト］許可後、情報を更新してください"
+      },h(Inp,{placeholder:"例：東京都港区...",value:v.newAddress,onChange:e=>s("newAddress",e.target.value)})),
+
+      h(F,{
+  label:"通勤経路の変更有無",
+  req:true,
+  hint:"※「有」の場合・・・ K-1_通勤費支給内容届出書 より経路変更申請を行ってください"
+},
+        h(RadioG,{name:"routeChange",opts:["有","無"],val:v.routeChange,onChange:val=>s("routeChange",val)})
+      ),
+
+      h(F,{
+        label:"緊急連絡先の変更有無",
+        req:true,
+        hint:"※「有」の場合のfreee人事労務の操作・・・従業員情報画面【緊急連絡先】の［変更をリクエスト］許可後、情報を更新してくいださい"
+      },
+        h(RadioG,{name:"contactChange",opts:["有","無"],val:v.contactChange,onChange:val=>s("contactChange",val)})
+      ),
+
+      h(F,{
+        label:"扶養家族の変更の有無",
+        req:true,
+        hint:"※「有」の場合のfreee人事労務の操作・・・従業員情報画面【家族情報】の［変更をリクエスト］許可後、情報を更新してください"
+      },
+        h(RadioG,{name:"fuyoChange",opts:["有","無"],val:v.fuyoChange,onChange:val=>s("fuyoChange",val)})
+      ),
+
+      h(F,{
+  label:"慶弔見舞金申請の案内",
+  req:true,
+  hint:h("span",null,
+    h("a",{href:"https://drive.google.com/file/d/1sHeACxzwAFtPdm0ogt2GU7maze72mqSm/view",target:"_blank",rel:"noopener noreferrer",style:{color:"#2563EB",textDecoration:"underline"}},"慶弔見舞金"),
+    " の対象になる従業員は K-23慶弔見舞金申請書 より申請することができます"
+  )
+},
+        h(RadioG,{name:"keichoConfirm",opts:["確認しました"],val:v.keichoConfirm,onChange:val=>s("keichoConfirm",val)})
+      )
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+
+// K-41 iDeCo事業者払込開始・変更申請書（希望月・掛金 左右逆版）
+function FormK41({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    type:"新規", // 申請区分（初期値）
+    institution:"",
+    amount:"",    // 掛金予定額（初期値）
+    startMonth:"",notes:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k41"}),
+    h("div",{style:{...card, background:"#EFF6FF", borderColor:"#BFDBFE", color:"#1E40AF"}},
+      h("p",{style:{fontWeight:"bold", marginBottom:"4px"}},"1. 事業者払込（給与天引き）でiDeCoを申込または掛金を変更する場合には申告してください"),
+      h("p",null,"2. 詳細は", h("a",{href:"https://docs.google.com/document/d/1nYLmchXLnJJTtaE87NtrAVlMGw_LLazYSu9cheN7QYs/edit?tab=t.0", target:"_blank", rel:"noopener noreferrer", style:{color:"#2563EB", textDecoration:"underline"}},"コチラ")),
+      h("p",{style:{marginTop:"4px"}},"3. 本申請を提出のうえ、金融機関の 「加入申込書」の記入をコーポレート担当に依頼してください")
+    ),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"口座・払込内容に関する情報"),
+      
+      h(F,{label:"申請区分",req:true},
+        h(RadioG,{name:"type",opts:["新規","変更"],val:v.type,onChange:val=>s("type",val)})
+      ),
+
+      h(F,{label:"加入運営管理機関",req:true}, h(Inp,{placeholder:"例：〇〇証券、〇〇銀行",value:v.institution,onChange:e=>s("institution",e.target.value)})),
+      
+      // 希望月と掛金予定額の横並びコンテナ（左右を逆に並び替え）
+      h("div",{style:{display:"flex", gap:"12px"}},
+        /* 左側：希望月 */
+        h("div",{style:{flex:1}},
+          h(F,{
+            label:"給与天引き開始（変更）希望月 ※希望月の1日を選択してください。",
+            req:true,
+            hint:"※加入・変更ともに、金融機関での処理に時間がかかるため、実際に給与天引き開始または変更を行うのは、金融機関の処理が完了してからとなります。"
+          },
+          h(Inp,{type:"date",value:v.startMonth,onChange:e=>s("startMonth",e.target.value)})
+          )
+        ),
+        /* 右側：掛金予定額 */
+        h("div",{style:{flex:1}},
+          h(F,{label:"掛金予定額（月額）",req:true}, h(Inp,{placeholder:"例：23,000",value:v.amount,onChange:e=>s("amount",e.target.value)}))
+        )
+      ),
+
+      h(F,{label:"備考・その他連絡事項"}, h(Txta,{placeholder:"掛金の変更額やその他特記すべき事項があれば記載してください",value:v.notes,onChange:e=>s("notes",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-25 副業・兼業認可申請書 (シンプル安全・横並び版)
+function FormK25({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    companyName:"",
+    employmentType:"雇用",
+    businessContent:"",
+    jobContent:"",
+    workLocation:"",
+    isHome:"いいえ",
+    periodType:"期間を定める",
+    startDate:"",
+    endDate:"",
+    workDaysStr:"",
+    hoursPerDay:"",
+    hoursPerMonth:"",
+    hasOvertime:"無",
+    overtimeHours:"",
+    pledgeConfirm:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id:"k25"}),
+    h(ApCard,{v,s}),
+
+    // 副業・兼業先情報
+    h("div",{style:card},
+      h("div",{style:secTit},"副業・兼業先に関する情報"),
+      h(F,{label:"会社名",req:true},h(Inp,{placeholder:"例：株式会社〇〇",value:v.companyName,onChange:e=>s("companyName",e.target.value)})),
+      h(F,{label:"雇用形態",req:true},
+        h(RadioG,{name:"employmentType",opts:["雇用","非雇用","自ら事業を営む"],val:v.employmentType,onChange:val=>s("employmentType",val)})
+      ),
+      h(F,{label:"事業内容",req:true},h(Inp,{placeholder:"例：Webマーケティング、小売業など",value:v.businessContent,onChange:e=>s("businessContent",e.target.value)})),
+      h(F,{label:"職務内容",req:true},h(Inp,{placeholder:"例：エンジニアリング業務、SNS運用代行など",value:v.jobContent,onChange:e=>s("jobContent",e.target.value)})),
+      h(F,{label:"勤務地",req:true},h(Inp,{placeholder:"例：東京都渋谷区...",value:v.workLocation,onChange:e=>s("workLocation",e.target.value)})),
+      h(F,{label:"勤務地は自宅ですか？",req:true},
+        h(RadioG,{name:"isHome",opts:["はい","いいえ"],val:v.isHome,onChange:val=>s("isHome",val)})
+      )
+    ),
+
+    // 副業・兼業予定期間（始期と終期を横並びに配置）
+    h("div",{style:card},
+      h("div",{style:secTit},"副業・兼業予定期間"),
+      h(F,{label:"期間の指定",req:true},
+        h(RadioG,{name:"periodType",opts:["期間の定めあり","期間の定めなし"],val:v.periodType,onChange:val=>s("periodType",val)})
+      ),
+      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"始期 (期間の定めありの場合に入力)",hint:"※カレンダー選択またはYYYY/MM/DD入力"},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"終期 (期間の定めありの場合に入力)",hint:"※カレンダー選択またはYYYY/MM/DD入力"},h(Inp,{type:"date",value:v.endDate,onChange:e=>s("endDate",e.target.value)}))
+        )
+      )
+    ),
+
+    // 稼働予定・労働時間（稼働時間を横並びに配置）
+    h("div",{style:card},
+      h("div",{style:secTit},"稼働予定・労働時間"),
+      h(F,{label:"稼働予定曜日",req:true},h(Inp,{placeholder:"例：月・水・金、土日など自由に記入してください",value:v.workDaysStr,onChange:e=>s("workDaysStr",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"稼働予定時間（1日あたり）",req:true},h(Inp,{placeholder:"例：3時間",value:v.hoursPerDay,onChange:e=>s("hoursPerDay",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"稼働予定時間（1ヶ月あたり）",req:true},h(Inp,{placeholder:"例：20時間",value:v.hoursPerMonth,onChange:e=>s("hoursPerMonth",e.target.value)}))
+        )
+      ),
+      
+      h(F,{label:"所定外労働の有無（雇用の場合のみ）",req:true},
+        h(RadioG,{name:"hasOvertime",opts:["有","無"],val:v.hasOvertime,onChange:val=>s("hasOvertime",val)})
+      ),
+      h(F,{label:"所定外労働の見込み時間（1ヶ月あたり・有の場合のみ）"},h(Inp,{placeholder:"例：5時間",value:v.overtimeHours,onChange:e=>s("overtimeHours",e.target.value)}))
+    ),
+
+    // 誓約エリア
+    h("div",{style:{...card, background:"#FFFBEB", borderColor:"#FDE68A"}},
+      h("div",{style:{fontSize:"15px", fontWeight:"bold", color:"#92400E", borderBottom:"1px solid #FCD34D", paddingBottom:"6px", marginBottom:"12px"}},"誓約"),
+      h("p",{style:{fontSize:"13px", lineHeight:"1.6", color:"#78350F", marginBottom:"12px"}},
+        "就業規則第2節、副業・兼業に関する規程をよく読んで理解いたしましたので、同規程を遵守して副業・兼業に従事することを約束いたします。"
+      ),
+      h(F,{label:"誓約内容への同意",req:true},
+        h(RadioG,{name:"pledgeConfirm",opts:["上記誓約内容に同意し、遵守することを誓約します。"],val:v.pledgeConfirm,onChange:val=>s("pledgeConfirm",val)})
+      )
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-37 私有車業務使用申請書 
+function FormK37({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    reason:"新規", // 新規 / 申請事項変更による更新
+    purpose:"",
+    startDate:"",
+    carType:"",
+    licenseType:"",
+    carNumber:"",
+    licenseNumber:"",
+    jibenseki:"加入", // 加入 / 未加入
+    sharyoInsurance:"加入", // 加入 / 未加入
+    sharyoAmount:"",
+    taijinInsurance:"無制限", // 無制限 / 金額指定
+    taijinAmount:"",
+    taibutsuInsurance:"無制限", // 無制限 / 金額指定
+    taibutsuAmount:"",
+    insurancePeriodStart:"",
+    insurancePeriodEnd:"",
+    insuranceNumber:"",
+    pledgeConfirm:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id:"k37"}),
+    h(ApCard,{v,s}),
+
+   // 申請区分・目的・使用開始日（横並び修正版）
+    h("div",{style:card},
+      h("div",{style:secTit},"申請の基本情報"),
+      h(F,{label:"申請理由",req:true},
+        h(RadioG,{name:"reason",opts:["新規","申請事項変更による更新"],val:v.reason,onChange:val=>s("reason",val)})
+      ),
+      
+      // ここから横並びのコンテナを追加しました
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"主な利用目的",req:true},h(Inp,{placeholder:"例：展示会時の移動 など",value:v.purpose,onChange:e=>s("purpose",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"使用開始日 (更新の場合は更新日)",req:true},h(Inp,{type:"date",value:v.startDate,onChange:e=>s("startDate",e.target.value)}))
+        )
+      )
+    ),
+    // 車両・免許情報 (横並び2カラム)
+    h("div",{style:card},
+      h("div",{style:secTit},"車両・運転免許に関する情報"),
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"車種",req:true},h(Inp,{placeholder:"例：プリウス、フィットなど",value:v.carType,onChange:e=>s("carType",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"免許種別",req:true},h(Inp,{placeholder:"例：普通第一種、中型など",value:v.licenseType,onChange:e=>s("licenseType",e.target.value)}))
+        )
+      ),
+      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"登録番号 (ナンバープレート)",req:true},h(Inp,{placeholder:"例：品川300 あ 12-34",value:v.carNumber,onChange:e=>s("carNumber",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"免許証番号",req:true},h(Inp,{placeholder:"例：123456789012",value:v.licenseNumber,onChange:e=>s("licenseNumber",e.target.value)}))
+        )
+      )
+    ),
+
+    // 保険加入状況
+    h("div",{style:card},
+      h("div",{style:secTit},"自動車保険のご加入状況"),
+      
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"自賠責保険",req:true},h(RadioG,{name:"jibenseki",opts:["加入","未加入"],val:v.jibenseki,onChange:val=>s("jibenseki",val)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"車両保険",req:true},h(RadioG,{name:"sharyoInsurance",opts:["加入","未加入"],val:v.sharyoInsurance,onChange:val=>s("sharyoInsurance",val)}))
+        )
+      ),
+      h(F,{label:"車両保険金額 (「加入」の場合に入力)",hint:"※万円単位でご記入ください"},h(Inp,{placeholder:"例：150",value:v.sharyoAmount,onChange:e=>s("sharyoAmount",e.target.value)})),
+      
+      // 任意保険（対人・対物）
+      h("div",{style:{marginTop:"12px", paddingTop:"12px", borderTop:"1px solid var(--bd)"}},
+        h(F,{label:"任意保険：対人保険 ※業務使用は「無制限」に限る",req:true},h(RadioG,{name:"taijinInsurance",opts:["無制限","金額指定(下記に記入)"],val:v.taijinInsurance,onChange:val=>s("taijinInsurance",val)})),
+        h(F,{label:"対人保険金額 (金額指定の場合のみ)",value:v.taijinAmount,onChange:e=>s("taijinAmount",e.target.value)},h(Inp,{placeholder:"例：5000万円"})),
+        
+        h(F,{label:"任意保険：対物保険 ※業務使用は「無制限」に限る",req:true},h(RadioG,{name:"taibutsuInsurance",opts:["無制限","金額指定(下記に記入)"],val:v.taibutsuInsurance,onChange:val=>s("taibutsuInsurance",val)})),
+        h(F,{label:"対物保険金額 (金額指定の場合のみ)",value:v.taibutsuAmount,onChange:e=>s("taibutsuAmount",e.target.value)},h(Inp,{placeholder:"例：2000万円"}))
+      ),
+
+      // 保険期間と証書番号
+      h("div",{style:{marginTop:"12px", paddingTop:"12px", borderTop:"1px solid var(--bd)"}},
+        h("div",{style:{display:"flex", gap:"12px"}},
+          h("div",{style:{flex:1}},
+            h(F,{label:"任意保険 契約期間(始期)",req:true},h(Inp,{type:"date",value:v.insurancePeriodStart,onChange:e=>s("insurancePeriodStart",e.target.value)}))
+          ),
+          h("div",{style:{flex:1}},
+            h(F,{label:"任意保険 契約期間(終期)",req:true},h(Inp,{type:"date",value:v.insurancePeriodEnd,onChange:e=>s("insurancePeriodEnd",e.target.value)}))
+          )
+        ),
+        h(F,{label:"任意保険 証書番号",req:true},h(Inp,{placeholder:"例：計-1234567-AB",value:v.insuranceNumber,onChange:e=>s("insuranceNumber",e.target.value)}))
+      ),
+
+      // 添付書類の確認案内
+      h("div",{style:{marginTop:"12px", background:"#F3F4F6", padding:"10px", borderRadius:"var(--rs)", fontSize:"12px", color:"var(--tx-muted)"}},
+        h("p",{style:{fontWeight:"bold", marginBottom:"4px"}},"【提出時の添付必須書類】"),
+        h("p",null,"①運転免許証の写し  ②車検証の写し  ③任意自動車保険契約の保険証の写し")
+      )
+    ),
+
+    // 誓約書エリア
+    h("div",{style:{...card, background:"#FFFBEB", borderColor:"#FDE68A"}},
+      h("div",{style:{fontSize:"15px", fontWeight:"bold", color:"#92400E", borderBottom:"1px solid #FCD34D", paddingBottom:"6px", marginBottom:"12px"}},"誓約書"),
+      h("p",{style:{fontSize:"13px", color:"#78350F", marginBottom:"8px"}},"私有車の業務使用に関し、以下のとおり誓約いたします。"),
+      h("ol",{style:{fontSize:"13px", lineHeight:"1.6", color:"#78350F", paddingLeft:"20px", marginBottom:"16px"}},
+        h("li",null,"往復の安全運転を十分に心掛け、時間のゆとりのある運行により道義的乗車を行います。"),
+        h("li",null,"乗用は申請した業務（申請のある場合は、通勤を含む）に限り、その他の目的で個人所有の車両を業務に用いることはしません。"),
+        h("li",null,"任意保険については会社の指導に従います。"),
+        h("li",null,"自動車事故、車両損傷などは、一切個人の責任において解決します。"),
+        h("li",null,"会社の都合により許可の取り消しがあったときは、何時でもその指示に従い、異議を申しません。")
+      ),
+      h(F,{label:"誓約内容への同意",req:true},
+        h(RadioG,{name:"pledgeConfirm",opts:["上記のすべての誓約事項に同意し、遵守することを誓約します。"],val:v.pledgeConfirm,onChange:val=>s("pledgeConfirm",val)})
+      )
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-38 私有車使用申告 
+function FormK38({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    useDate:"", // 私有車使用期間
+    destination:"", // 行先・訪問先名
+    notes:"", // 同乗者・その他特記事項
+    hasChange:"無", // 申告内容からの変更有無 (有 / 無)
+    pledgeConfirm:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  return h("div",null,
+    h(RouteBadge,{id:"k38"}),
+    h(ApCard,{v,s}),
+
+    // 運行予定申告
+    h("div",{style:card},
+      h("div",{style:secTit},"運行予定申告"),
+      h(F,{label:"私有車使用期間",req:true,hint:"※期間を記述してください"},
+        h(Inp,{placeholder:"例：2025/6/1~6/3",value:v.useDate,onChange:e=>s("useDate",e.target.value)})
+      ),
+      h(F,{label:"行先・訪問先名",req:true},h(Inp,{placeholder:"例：株式会社ABC 幕張オフィス",value:v.destination,onChange:e=>s("destination",e.target.value)})),
+      h(F,{label:"同乗者・その他特記事項"},h(Txta,{placeholder:"同乗者がいる場合やその他連絡事項を記載してください",value:v.notes,onChange:e=>s("notes",e.target.value)})),
+      
+      // 変更有無の確認項目
+      h("div",{style:{marginTop:"16px", paddingTop:"16px", borderTop:"1px solid var(--bd)"}},
+        h(F,{label:"事前に提出している私有車業務使用申請書の申告内容から変更有無",req:true},
+          h(RadioG,{name:"hasChange",opts:["有","無"],val:v.hasChange,onChange:val=>s("hasChange",val)})
+        ),
+        // 「有」の場合のアラート案内
+        v.hasChange==="有" && h("div",{style:{marginTop:"12px", background:"#FEE2E2", color:"#991B1B", padding:"12px", borderRadius:"var(--rs)", fontSize:"13px", fontWeight:"bold"}},
+          "⚠️ 有の場合、K-37私有車業務使用申請書を再提出してください。"
+        )
+      )
+    ),
+
+    // 誓約書エリア (5項目を網羅)
+    h("div",{style:{...card, background:"#FFFBEB", borderColor:"#FDE68A"}},
+      h("div",{style:{fontSize:"15px", fontWeight:"bold", color:"#92400E", borderBottom:"1px solid #FCD34D", paddingBottom:"6px", marginBottom:"12px"}},"誓約書"),
+      h("p",{style:{fontSize:"13px", color:"#78350F", marginBottom:"8px"}},"私有車の業務使用に関し、以下のとおり誓約いたします。"),
+      h("ol",{style:{fontSize:"13px", lineHeight:"1.6", color:"#78350F", paddingLeft:"20px", marginBottom:"16px"}},
+        h("li",null,"往復の安全運転を十分に心掛け、時間のゆとりのある運行により道義的乗車を行います。"),
+        h("li",null,"乗用は申請した業務（申請のある場合は、通勤を含む）に限り、その他の目的で個人所有の車両を業務に用いることはしません。"),
+        h("li",null,"任意保険については会社の指導に従います。"),
+        h("li",null,"自動車事故、車両損傷などは、一切個人の責任において解決します。"),
+        h("li",null,"会社の都合により許可の取り消しがあったときは、何時でもその指示に従い、異議を申しません。")
+      ),
+      h(F,{label:"誓約内容への同意",req:true},
+        h(RadioG,{name:"pledgeConfirm",opts:["同意する"],val:v.pledgeConfirm,onChange:val=>s("pledgeConfirm",val)})
+      )
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-40 就業時間内の移動申請 
+function FormK40({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"", // deptは申請者情報から引き継がれるため初期値のみ保持
+    type:"新規", // 申請区分 (新規 / 変更)
+    routeType:"自宅→オフィスのみ", // 移動が必要な区分
+    
+    // 自宅→オフィス詳細
+    toOfficeTransport:"", // 利用交通機関と最終時刻
+    toOfficeDepTime:"", // 自宅出発時刻
+    toOfficeArrTime:"", // オフィス到着時刻
+    toOfficeNotes:"", // 備考
+    
+    // 帰宅時の確認
+    needReturnMove:"いいえ", // 帰宅時も必要か (はい / いいえ)
+    
+    // オフィス→自宅詳細
+    toHomeTransport:"", // 利用交通機関と最終時刻
+    toHomeDepTime:"", // オフィス出発時刻
+    toHomeArrTime:"", // 自宅到着時刻
+    toHomeNotes:"" // 備考
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  // 自宅→オフィスの入力欄を表示するかどうかの判定
+  const showToOffice = v.routeType === "自宅→オフィスのみ" || v.routeType === "どちらも";
+  
+  // オフィス→自宅の入力欄を表示するかどうかの判定
+  const showToHome = v.routeType === "オフィス→自宅のみ" || (showToOffice && v.needReturnMove === "はい");
+
+  return h("div",null,
+    h(RouteBadge,{id:"k40"}),
+    
+    // 運用ルール・前提条件の案内
+    h("div",{style:{...card, background:"#EFF6FF", borderColor:"#BFDBFE", color:"#1E40AF"}},
+      h("p",{style:{fontWeight:"bold", marginBottom:"4px"}},"【運用ルール】"),
+      h("p",{style:{fontSize:"13px", lineHeight:"1.5", marginBottom:"6px"}},"地方在住者がオフィスに出社する際の移動は原則終業時間後としますが、当日中の移動が困難な場合は就業時間内の移動を可とします。"),
+      h("p",{style:{fontSize:"13px", lineHeight:"1.5"}},"※本フォームは【初回のみ】提出。交通手段や最寄り駅など、登録内容に変更が生じた場合のみ再提出してください。")
+    ),
+
+    h(ApCard,{v,s}),
+
+    // 【セクション 1】基本情報と区分の選択（部門選択を削除）
+    h("div",{style:card},
+      h("div",{style:secTit},"移動申請の区分選択"),
+      h(F,{label:"申請区分",req:true},
+        h(RadioG,{name:"type",opts:["新規","変更"],val:v.type,onChange:val=>s("type",val)})
+      ),
+      h(F,{label:"就業時間内の移動が必要な区分",req:true},
+        h(RadioG,{name:"routeType",opts:["自宅→オフィスのみ","オフィス→自宅のみ","どちらも"],val:v.routeType,onChange:val=>s("routeType",val)})
+      )
+    ),
+
+    // 【セクション 2】自宅からオフィスへの移動詳細
+    showToOffice && h("div",{style:card},
+      h("div",{style:secTit},"自宅 ➔ オフィス（宿泊先）への移動詳細"),
+      h(F,{
+        label:"利用交通機関と当日中に移動できる最終時刻",
+        req:true,
+        hint:"※都内についてからの移動手段は不要です（東京駅→神田など）"
+      }, h(Inp,{placeholder:"例）バス（〇〇中央交通）16:27／新幹線（▲▲新幹線）18:30",value:v.toOfficeTransport,onChange:e=>s("toOfficeTransport",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"自宅出発時刻",req:true,hint:"上記移動手段で移動する場合に自宅を出発する時間"},h(Inp,{placeholder:"例：15:30",value:v.toOfficeDepTime,onChange:e=>s("toOfficeDepTime",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"オフィス（宿泊先）到着時刻",req:true},h(Inp,{placeholder:"例：19:00",value:v.toOfficeArrTime,onChange:e=>s("toOfficeArrTime",e.target.value)}))
+        )
+      ),
+      h(F,{label:"備考"},h(Txta,{placeholder:"例）▲▲駅までのバスの最終時刻が16:27で駅までの移動手段がない",value:v.toOfficeNotes,onChange:e=>s("toOfficeNotes",e.target.value)}))
+    ),
+
+    // 【セクション 3】帰宅時の確認（自宅→オフィスを含む区分の場合のみ表示）
+    showToOffice && h("div",{style:card},
+      h("div",{style:secTit},"帰宅時の移動確認"),
+      h(F,{label:"帰宅時も就業時間内の移動が必要ですか",req:true},
+        h(RadioG,{name:"needReturnMove",opts:["はい","いいえ"],val:v.needReturnMove,onChange:val=>s("needReturnMove",val)})
+      )
+    ),
+
+    // 【セクション 4】オフィスから自宅への移動詳細
+    showToHome && h("div",{style:card},
+      h("div",{style:secTit},"オフィス ➔ 自宅への移動詳細"),
+      h(F,{
+        label:"利用交通機関と当日中に移動できる最終時刻",
+        req:true,
+        hint:"※都内での移動手段は不要です（神田駅→東京駅など）"
+      }, h(Inp,{placeholder:"例） 新幹線（▲▲新幹線） 17:20／ バス（〇〇中央交通） 20：00",value:v.toHomeTransport,onChange:e=>s("toHomeTransport",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"オフィス出発時刻",req:true,hint:"上記移動手段で移動する場合にオフィスを出発する時間"},h(Inp,{placeholder:"例：16:45",value:v.toHomeDepTime,onChange:e=>s("toHomeDepTime",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"自宅到着時刻",req:true},h(Inp,{placeholder:"例：21:15",value:v.toHomeArrTime,onChange:e=>s("toHomeArrTime",e.target.value)}))
+        )
+      ),
+      h(F,{label:"備考"},h(Txta,{placeholder:"例）▲▲駅からのバスの最終時刻が20:00でその他自宅までの帰宅手段がない",value:v.toHomeNotes,onChange:e=>s("toHomeNotes",e.target.value)}))
+    ),
+
+    h(Actions,{onBack,onSubmit,formValues:v})
+  );
+}
+// K-1 通勤手当支給申請書 (定期代の補足・動的追加版)
+function FormK1({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({
+    name:"",applyDate:getTodayString(),dept:"",email:"",
+    
+    // 基本情報項目
+    requestType:"新規届出", // 手続区分
+    targetDate:"", // 適用日 (年月日形式)
+    
+    // 交通機関カウント (1〜3枠まで安全に制御)
+    routeCount: 1,
+
+    // 交通機関 ①
+    type1:"鉄道",costDay1:"",station1:"",costMonth1:"",otherText1:"",
+    // 交通機関 ②
+    type2:"鉄道",costDay2:"",station2:"",costMonth2:"",otherText2:"",
+    // 交通機関 ③
+    type3:"鉄道",costDay3:"",station3:"",costMonth3:"",otherText3:"",
+
+    pledgeConfirm:""
+  });
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+
+  // 枠を増やす安全な関数 (最大3つまで)
+  const addRoute = () => {
+    if (v.routeCount < 3) {
+      s("routeCount", v.routeCount + 1);
+    }
+  };
+
+  return h("div",null,
+    h(RouteBadge,{id:"k1"}),
+    h(ApCard,{v,s}),
+
+   // 基本情報セクション（適用日ハーフサイズ版）
+    h("div",{style:card},
+      h("div",{style:secTit},"申請の基本情報"),
+      h(F,{label:"手続区分",req:true},
+        h(RadioG,{name:"requestType",opts:["新規届出","変更届出","支給停止（退職・不使用等）"],val:v.requestType,onChange:val=>s("requestType",val)})
+      ),
+      
+      // ↓適用日の周りを「横幅半分」にする div 枠で包みました
+      h("div",{style:{maxWidth:"calc(50% - 6px)"}},
+        h(F,{
+          label:"適用日",
+          req:true,
+          hint:"※新規の場合：入社日 ／ 変更・停止の場合：変更・停止が適用となる日付"
+        },
+          h(Inp,{type:"date",value:v.targetDate,onChange:e=>s("targetDate",e.target.value)})
+        )
+      )
+      // ↑ここまで
+    ),
+    // 交通機関 ① の入力枠
+    h("div",{style:card},
+      h("div",{style:secTit},"交通機関 ①"),
+      h(F,{label:"利用する交通機関",req:true},
+        h(RadioG,{name:"type1",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type1,onChange:val=>s("type1",val)})
+      ),
+      v.type1==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレール、自家用車など",value:v.otherText1,onChange:e=>s("otherText1",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station1,onChange:e=>s("station1",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：540円",value:v.costDay1,onChange:e=>s("costDay1",e.target.value)}))
+        )
+      ),
+      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：12,450円",value:v.costMonth1,onChange:e=>s("costMonth1",e.target.value)}))
+    ),
+
+    // 交通機関 ② の入力枠 (2枠目以上が有効な場合に表示)
+    v.routeCount >= 2 && h("div",{style:card},
+      h("div",{style:secTit},"交通機関 ②"),
+      h(F,{label:"利用する交通機関",req:true},
+        h(RadioG,{name:"type2",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type2,onChange:val=>s("type2",val)})
+      ),
+      v.type2==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText2,onChange:e=>s("otherText2",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station2,onChange:e=>s("station2",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：320円",value:v.costDay2,onChange:e=>s("costDay2",e.target.value)}))
+        )
+      ),
+      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：8,200円",value:v.costMonth2,onChange:e=>s("costMonth2",e.target.value)}))
+    ),
+
+    // 交通機関 ③ の入力枠 (3枠目が有効な場合に表示)
+    v.routeCount >= 3 && h("div",{style:card},
+      h("div",{style:secTit},"交通機関 ③"),
+      h(F,{label:"利用する交通機関",req:true},
+        h(RadioG,{name:"type3",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type3,onChange:val=>s("type3",val)})
+      ),
+      v.type3==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText3,onChange:e=>s("otherText3",e.target.value)})),
+      
+      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station3,onChange:e=>s("station3",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：220円",value:v.costDay3,onChange:e=>s("costDay3",e.target.value)}))
+        )
+      ),
+      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：5,100円",value:v.costMonth3,onChange:e=>s("costMonth3",e.target.value)}))
+    ),
+
+    // 交通機関を増やすプラスマークボタン (最大3つまでの時だけ表示)
+    v.routeCount < 3 && h("div",{style:{display:"flex", justifyContent:"center", marginBottom:"20px"}},
+      h("button",{
+        type:"button",
+        onClick: addRoute,
+        style:{
+          background:"var(--bg-main, #2563EB)",
+          color:"white",
+          border:"none",
+          padding:"10px 20px",
+          borderRadius:"var(--rs, 6px)",
+          cursor:"pointer",
+          fontSize:"14px",
+          fontWeight:"bold",
+          display:"flex",
+          alignItems:"center",
+          gap:"6px",
+          boxShadow:"0 1px 3px rgba(0,0,0,0.1)"
+        }
+      },"➕ 交通機関を追加する")
+    ),
+
+    // 誓約エリア
+    h("div",{style:{...card, background:"#FFFBEB", borderColor:"#FDE68A"}},
+      h("div",{style:{fontSize:"15px", fontWeight:"bold", color:"#92400E", borderBottom:"1px solid #FCD34D", paddingBottom:"6px", marginBottom:"12px"}},"誓約"),
+      h("p",{style:{fontSize:"13px", lineHeight:"1.6", color:"#78350F", marginBottom:"12px"}},
+        "※後日、事実と異なる申請が発覚した場合、差額を返還することを誓約します。"
+      ),
+      h(F,{label:"誓約内容への同意",req:true},
+        h(RadioG,{name:"pledgeConfirm",opts:["同意する"],val:v.pledgeConfirm,onChange:val=>s("pledgeConfirm",val)})
+      )
+    ),
+
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+// K-39 宿泊費上限超過申請（宿泊日・ホテル名横並び版）
+function FormK39({onBack,onSubmit,isSubmitting}){
+  const [v,sv]=useState({name:"",applyDate:getTodayString(),dept:"",email:"",stayDate:"",hotelName:"",standardCost:"0",actualCost:"0",reason:""});
+  const s=(k,val)=>sv(p=>({...p,[k]:val}));
+  return h("div",null,
+    h(RouteBadge,{id:"k39"}),
+    h(ApCard,{v,s}),
+    h("div",{style:card},
+      h("div",{style:secTit},"宿泊費上限超過の詳細"),
+      
+      // 1. 【横並び化】宿泊日 と 宿泊ホテル・施設名 を包むコンテナ
+      h("div",{style:{display:"flex", gap:"12px"}},
+        h("div",{style:{flex:1}},
+          h(F,{label:"宿泊日",req:true},h(Inp,{type:"date",value:v.stayDate,onChange:e=>s("stayDate",e.target.value)}))
+        ),
+        h("div",{style:{flex:1}},
+          h(F,{label:"宿泊ホテル・施設名",req:true},h(Inp,{placeholder:"例：ホテルカタグルマ東京",value:v.hotelName,onChange:e=>s("hotelName",e.target.value)}))
+        )
+      ),
+
+      // 2. 上限金額 と 実際の宿泊金額（既存のrow2）
+      h("div",{style:row2},
+        h(F,{label:"社内規程の上限金額（円）",req:true},h(Inp,{type:"number",value:v.standardCost,onChange:e=>s("standardCost",e.target.value)})),
+        h(F,{label:"実際の宿泊金額（円）",req:true},h(Inp,{type:"number",value:v.actualCost,onChange:e=>s("actualCost",e.target.value)}))
+      ),
+
+      // 3. 超過の具体的な理由
+      h(F,{label:"上限を超過する具体的な理由",req:true,hint:"例：近隣で大規模国際学会が開催されており、上限以内のホテルが満室だったため"},h(Txta,{placeholder:"理由を詳しく記入",value:v.reason,onChange:e=>s("reason",e.target.value)}))
+    ),
+    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+  );
+}
+/* ─── メインアプリケーション ─── */
+function App(){
+  const [activeForm, setActiveForm] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+const handleSubmit = async (formValues) => {
+  // 送信中ガード：二重送信を完全ブロック
+  if (isSubmitting) return;
+  setIsSubmitting(true);
+
+  const gasUrl = "https://script.google.com/macros/s/AKfycbyAarWXuLrNrjVP5hrPiSef_zjXV3JCyc9rRsMOCQXgZWkvJjAuS8W6ZSK6utOcpdzgOA/exec";
+
+  // ✅ Reactステートから直接取得（確実に値が入っている）
+  const name  = formValues?.name  || "未入力";
+  const dept  = formValues?.dept  || "";
+  const email = formValues?.email || "";
+
+  const formId   = activeForm?.code?.toUpperCase() || "UNKNOWN";
+  const formName = activeForm?.name || "社内申請書";
+
+  const dataForGas = {
+    formId:     formId,
+    formName:   formName,
+    userName:   name,       // ← スプレッドシート「申請者」列
+    department: dept,       // ← スプレッドシート「部門」列
+    email:      email,      // ← スプレッドシート「メールアドレス」列
+    formData:   formValues  // ← スプレッドシート「申請データ詳細」列（JSON全量）
+  };
+
+  try {
+    await fetch(gasUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ json: JSON.stringify(dataForGas) })
+    });
+    alert("申請が正常に送信されました！\n承認者へ通知メールが送られます。");
+    setActiveForm(null);
+  } catch (error) {
+    console.error("送信エラー:", error);
+    alert("送信に失敗しました。\nエラー詳細: " + error.message);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+  const renderForm = () => {
+    if (!activeForm) return null;
+
+    // 各フォームに渡すための「共通の送信ラッパー」を作ります
+    // これにより、フォーム側が「引数なし」で onSubmit を実行しても、
+    // 画面上の全入力値を強制回収して handleSubmit へ流し込みます。
+const handleFormSubmitWrapper = (componentData) => {
+  if (componentData && typeof componentData === 'object' && !componentData.preventDefault) {
+    // フォームのReactステート(v)が直接渡ってくるのでそのまま送信
+    handleSubmit(componentData);
+    return;
+  }
+  // フォールバック（念のため残す）
+  handleSubmit({});
+};
+    // 🚀 全22種類の onSubmit の宛先を、今作った強力なラッパー（handleFormSubmitWrapper）に差し替えます
+    switch(activeForm.id){
+      case "k14": return h(FormK14, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k15": return h(FormK15, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k15_2": return h(FormK15_2, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k16": return h(FormK16, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k27": return h(FormK27, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k29": return h(FormK29, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k35": return h(FormK35, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k22": return h(FormK22, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k32": return h(FormK32, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k33": return h(FormK33, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k34": return h(FormK34, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k20": return h(FormK20, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k30": return h(FormK30, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k23": return h(FormK23, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k26": return h(FormK26, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k41": return h(FormK41, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k25": return h(FormK25, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k37": return h(FormK37, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k38": return h(FormK38, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k40": return h(FormK40, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k1":  return h(FormK1,  {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      case "k39": return h(FormK39, {onBack:()=>setActiveForm(null), onSubmit:handleFormSubmitWrapper, isSubmitting:isSubmitting});
+      default: return h("p", null, "フォームを準備中です。");
+    }
+  };
+  const filteredCategories = CATEGORIES.map(cat => {
+    const matchedForms = cat.forms.filter(form => {
+      const query = searchQuery.toLowerCase();
+      return form.name.toLowerCase().includes(query) || form.code.toLowerCase().includes(query);
+    });
+    return { ...cat, forms: matchedForms };
+  }).filter(cat => cat.forms.length > 0);
+
+  return h("div",{className:"app-container"},
+    h("div",{className:"header"},
+      h("h1",null,h("i",{className:"ti ti-components"}),"カタグルマ 社内申請・ワークフローシステム")
+    ),
+
+    activeForm ? h("div",null,
+      h("div",{className:"form-header-area"},
+        h("button",{className:"back-btn-pattern-c",onClick:()=>setActiveForm(null)},
+          h("i",{className:"ti ti-arrow-back-up"}), "申請書選択に戻る"
+        ),
+        h("div",{className:"form-title-display"}, activeForm.code + " " + activeForm.name)
+      ),
+      renderForm()
+    ) : h("div",null,
+      h("div",{className:"search-container"},
+        h("i",{className:"ti ti-search search-icon"}),
+        h("input",{
+          type:"text",
+          className:"search-input",
+          placeholder:"申請書名、または管理番号 (例: K-15) で検索...",
+          value:searchQuery,
+          onChange:(e)=>setSearchQuery(e.target.value)
+        }),
+        searchQuery && h("button",{
+          className:"search-clear",
+          onClick:()=>setSearchQuery("")
+        }, h("i",{className:"ti ti-x"}))
+      ),
+
+      filteredCategories.length === 0 ? h("div",{className:"no-results"}, 
+        h("i",{className:"ti ti-search-off", style:{fontSize:"24px", color:"var(--tx3)", marginBottom:"8px", display:"block"}}),
+        "一致する申請書が見つかりませんでした。"
+      ) : filteredCategories.map(cat=>h("div",{key:cat.id,className:"category-sec"},
+        h("div",{className:"category-title",style:{color:cat.lc}},
+          h("div",{className:"form-icon-wrapper",style:{background:cat.bg,color:cat.ic,width:"24px",height:"24px",marginRight:"6px"}},
+            h("i",{className:"ti " + cat.forms[0].icon,style:{fontSize:"14px"}})
+          ),
+          cat.label
+        ),
+        h("div",{className:"forms-grid"},
+          cat.forms.map(form=>h("div",{
+            key:form.id,
+            className:`form-item-card`,
+            onClick:()=>setActiveForm(form)
+          },
+            h("div",{className:"form-icon-wrapper",style:{background:cat.bg,color:cat.ic}},
+              h("i",{className:"ti " + form.icon,style:{fontSize:"18px"}})
+            ),
+            h("div",{className:"form-info"},
+              h("span",{className:"form-code"},form.code),
+              h("span",{className:"form-name"},form.name)
+            )
+          ))
+        )
+      ))
+    )
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(h(App));
+</script>
+</body>
+
+</html>
