@@ -1453,12 +1453,52 @@ function FormK1({onBack,onSubmit,isSubmitting}){
   });
   const s=(k,val)=>sv(p=>({...p,[k]:val}));
 
+  const isTeishi = v.requestType === "支給停止（退職・不使用等）";
+
   // 枠を増やす安全な関数 (最大3つまで)
   const addRoute = () => {
     if (v.routeCount < 3) {
       s("routeCount", v.routeCount + 1);
     }
   };
+
+  // ★追加：一番後ろの枠だけを削除する関数（最低1枠は残す）
+  const removeRoute = () => {
+    if (v.routeCount > 1) {
+      const idx = v.routeCount;
+      sv(p => ({
+        ...p,
+        routeCount: p.routeCount - 1,
+        [`type${idx}`]: "鉄道",
+        [`costDay${idx}`]: "",
+        [`station${idx}`]: "",
+        [`costMonth${idx}`]: "",
+        [`otherText${idx}`]: ""
+      }));
+    }
+  };
+
+  // 送信前に、実際に使われていないデータをクリアする
+  const submitValues = {...v};
+  if (isTeishi) {
+    // 支給停止の場合は交通機関の入力自体を送信データから除外
+    ["1","2","3"].forEach(idx=>{
+      submitValues[`type${idx}`] = "";
+      submitValues[`costDay${idx}`] = "";
+      submitValues[`station${idx}`] = "";
+      submitValues[`costMonth${idx}`] = "";
+      submitValues[`otherText${idx}`] = "";
+    });
+  } else {
+    if (v.routeCount < 2) {
+      submitValues.type2 = ""; submitValues.costDay2 = ""; submitValues.station2 = "";
+      submitValues.costMonth2 = ""; submitValues.otherText2 = "";
+    }
+    if (v.routeCount < 3) {
+      submitValues.type3 = ""; submitValues.costDay3 = ""; submitValues.station3 = "";
+      submitValues.costMonth3 = ""; submitValues.otherText3 = "";
+    }
+  }
 
   return h("div",null,
     h(RouteBadge,{id:"k1"}),
@@ -1471,7 +1511,6 @@ function FormK1({onBack,onSubmit,isSubmitting}){
         h(RadioG,{name:"requestType",opts:["新規届出","変更届出","支給停止（退職・不使用等）"],val:v.requestType,onChange:val=>s("requestType",val)})
       ),
       
-      // ↓適用日の周りを「横幅半分」にする div 枠で包みました
       h("div",{style:{maxWidth:"calc(50% - 6px)"}},
         h(F,{
           label:"適用日",
@@ -1481,85 +1520,122 @@ function FormK1({onBack,onSubmit,isSubmitting}){
           h(Inp,{type:"date",value:v.targetDate,onChange:e=>s("targetDate",e.target.value)})
         )
       )
-      // ↑ここまで
-    ),
-    // 交通機関 ① の入力枠
-    h("div",{style:card},
-      h("div",{style:secTit},"交通機関 ①"),
-      h(F,{label:"利用する交通機関",req:true},
-        h(RadioG,{name:"type1",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type1,onChange:val=>s("type1",val)})
-      ),
-      v.type1==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレール、自家用車など",value:v.otherText1,onChange:e=>s("otherText1",e.target.value)})),
-      
-      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
-        h("div",{style:{flex:1}},
-          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station1,onChange:e=>s("station1",e.target.value)}))
-        ),
-        h("div",{style:{flex:1}},
-          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：540円",value:v.costDay1,onChange:e=>s("costDay1",e.target.value)}))
-        )
-      ),
-      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：12,450円",value:v.costMonth1,onChange:e=>s("costMonth1",e.target.value)}))
     ),
 
-    // 交通機関 ② の入力枠 (2枠目以上が有効な場合に表示)
-    v.routeCount >= 2 && h("div",{style:card},
-      h("div",{style:secTit},"交通機関 ②"),
-      h(F,{label:"利用する交通機関",req:true},
-        h(RadioG,{name:"type2",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type2,onChange:val=>s("type2",val)})
-      ),
-      v.type2==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText2,onChange:e=>s("otherText2",e.target.value)})),
-      
-      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
-        h("div",{style:{flex:1}},
-          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station2,onChange:e=>s("station2",e.target.value)}))
+    // ★変更：支給停止の場合は交通機関の入力を丸ごと非表示
+    !isTeishi && h("div",null,
+      // 交通機関 ① の入力枠
+      h("div",{style:card},
+        h("div",{style:secTit},"交通機関 ①"),
+        h(F,{label:"利用する交通機関",req:true},
+          h(RadioG,{name:"type1",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type1,onChange:val=>s("type1",val)})
         ),
-        h("div",{style:{flex:1}},
-          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：320円",value:v.costDay2,onChange:e=>s("costDay2",e.target.value)}))
+        v.type1==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレール、自家用車など",value:v.otherText1,onChange:e=>s("otherText1",e.target.value)})),
+        
+        h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+          h("div",{style:{flex:1}},
+            h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station1,onChange:e=>s("station1",e.target.value)}))
+          ),
+          h("div",{style:{flex:1}},
+            h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：540円",value:v.costDay1,onChange:e=>s("costDay1",e.target.value)}))
+          )
+        ),
+        h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：12,450円",value:v.costMonth1,onChange:e=>s("costMonth1",e.target.value)}))
+      ),
+
+      // 交通機関 ② の入力枠 (2枠目以上が有効な場合に表示)
+      v.routeCount >= 2 && h("div",{style:card},
+        h("div",{style:secTit},"交通機関 ②"),
+        h(F,{label:"利用する交通機関",req:true},
+          h(RadioG,{name:"type2",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type2,onChange:val=>s("type2",val)})
+        ),
+        v.type2==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText2,onChange:e=>s("otherText2",e.target.value)})),
+        
+        h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+          h("div",{style:{flex:1}},
+            h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station2,onChange:e=>s("station2",e.target.value)}))
+          ),
+          h("div",{style:{flex:1}},
+            h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：320円",value:v.costDay2,onChange:e=>s("costDay2",e.target.value)}))
+          )
+        ),
+        h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：8,200円",value:v.costMonth2,onChange:e=>s("costMonth2",e.target.value)})),
+
+        // ★追加：交通機関②が一番後ろの枠のときだけ削除ボタンを表示
+        v.routeCount === 2 && h("div",{style:{display:"flex", justifyContent:"flex-end", marginTop:"10px"}},
+          h("button",{
+            type:"button",
+            onClick: removeRoute,
+            style:{
+              background:"none",
+              border:"1px solid #DC2626",
+              color:"#DC2626",
+              padding:"6px 14px",
+              borderRadius:"var(--rs, 6px)",
+              cursor:"pointer",
+              fontSize:"13px"
+            }
+          },"🗑 この交通機関を削除する")
         )
       ),
-      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：8,200円",value:v.costMonth2,onChange:e=>s("costMonth2",e.target.value)}))
-    ),
 
-    // 交通機関 ③ の入力枠 (3枠目が有効な場合に表示)
-    v.routeCount >= 3 && h("div",{style:card},
-      h("div",{style:secTit},"交通機関 ③"),
-      h(F,{label:"利用する交通機関",req:true},
-        h(RadioG,{name:"type3",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type3,onChange:val=>s("type3",val)})
-      ),
-      v.type3==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText3,onChange:e=>s("otherText3",e.target.value)})),
-      
-      h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
-        h("div",{style:{flex:1}},
-          h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station3,onChange:e=>s("station3",e.target.value)}))
+      // 交通機関 ③ の入力枠 (3枠目が有効な場合に表示)
+      v.routeCount >= 3 && h("div",{style:card},
+        h("div",{style:secTit},"交通機関 ③"),
+        h(F,{label:"利用する交通機関",req:true},
+          h(RadioG,{name:"type3",opts:["鉄道","バス","その他（自由記述）","公共交通機関を利用しない（通勤手当なし）"],val:v.type3,onChange:val=>s("type3",val)})
         ),
-        h("div",{style:{flex:1}},
-          h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：220円",value:v.costDay3,onChange:e=>s("costDay3",e.target.value)}))
+        v.type3==="その他（自由記述）" && h(F,{label:"その他の交通機関名",req:true},h(Inp,{placeholder:"例：モノレールなど",value:v.otherText3,onChange:e=>s("otherText3",e.target.value)})),
+        
+        h("div",{style:{display:"flex", gap:"12px", marginTop:"12px"}},
+          h("div",{style:{flex:1}},
+            h(F,{label:"区間",req:true},h(Inp,{placeholder:"例：〇〇駅～▲▲駅",value:v.station3,onChange:e=>s("station3",e.target.value)}))
+          ),
+          h("div",{style:{flex:1}},
+            h(F,{label:"1日当たりの往復運賃",req:true},h(Inp,{placeholder:"例：220円",value:v.costDay3,onChange:e=>s("costDay3",e.target.value)}))
+          )
+        ),
+        h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：5,100円",value:v.costMonth3,onChange:e=>s("costMonth3",e.target.value)})),
+
+        // ★追加：交通機関③の削除ボタン（常に一番後ろなので常に表示）
+        h("div",{style:{display:"flex", justifyContent:"flex-end", marginTop:"10px"}},
+          h("button",{
+            type:"button",
+            onClick: removeRoute,
+            style:{
+              background:"none",
+              border:"1px solid #DC2626",
+              color:"#DC2626",
+              padding:"6px 14px",
+              borderRadius:"var(--rs, 6px)",
+              cursor:"pointer",
+              fontSize:"13px"
+            }
+          },"🗑 この交通機関を削除する")
         )
       ),
-      h(F,{label:"1ヶ月定期代（※定期を購入していない場合でも記載してください。）",req:true},h(Inp,{placeholder:"例：5,100円",value:v.costMonth3,onChange:e=>s("costMonth3",e.target.value)}))
-    ),
 
-    // 交通機関を増やすプラスマークボタン (最大3つまでの時だけ表示)
-    v.routeCount < 3 && h("div",{style:{display:"flex", justifyContent:"center", marginBottom:"20px"}},
-      h("button",{
-        type:"button",
-        onClick: addRoute,
-        style:{
-          background:"var(--bg-main, #2563EB)",
-          color:"white",
-          border:"none",
-          padding:"10px 20px",
-          borderRadius:"var(--rs, 6px)",
-          cursor:"pointer",
-          fontSize:"14px",
-          fontWeight:"bold",
-          display:"flex",
-          alignItems:"center",
-          gap:"6px",
-          boxShadow:"0 1px 3px rgba(0,0,0,0.1)"
-        }
-      },"➕ 交通機関を追加する")
+      // 交通機関を増やすプラスマークボタン (最大3つまでの時だけ表示)
+      v.routeCount < 3 && h("div",{style:{display:"flex", justifyContent:"center", marginBottom:"20px"}},
+        h("button",{
+          type:"button",
+          onClick: addRoute,
+          style:{
+            background:"var(--bg-main, #2563EB)",
+            color:"white",
+            border:"none",
+            padding:"10px 20px",
+            borderRadius:"var(--rs, 6px)",
+            cursor:"pointer",
+            fontSize:"14px",
+            fontWeight:"bold",
+            display:"flex",
+            alignItems:"center",
+            gap:"6px",
+            boxShadow:"0 1px 3px rgba(0,0,0,0.1)"
+          }
+        },"➕ 交通機関を追加する")
+      )
     ),
 
     // 誓約エリア
@@ -1573,7 +1649,7 @@ function FormK1({onBack,onSubmit,isSubmitting}){
       )
     ),
 
-    h(Actions, {onBack, onSubmit, formValues: v, isSubmitting: isSubmitting})
+    h(Actions, {onBack, onSubmit, formValues: submitValues, isSubmitting: isSubmitting})
   );
 }
 // K-39 宿泊費上限超過申請（宿泊日・ホテル名横並び版）
@@ -1767,5 +1843,4 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(h(App));
 </script>
 </body>
-
 </html>
