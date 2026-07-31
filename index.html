@@ -535,10 +535,10 @@ function FormK16({onBack,onSubmit,isSubmitting}){
       h(F,{label:"変更の種別",req:true},h(RadioG,{name:"changeKind",opts:["開始日の変更","終了日の変更","期間の延長","期間の短縮"],val:v.changeKind,onChange:val=>s("changeKind",val)})),
       h("div",{style:row2},
         h(F,{label:"変更後の希望休業取得予定日（開始日）", hint:"休業期間中の終了日の変更申請の場合は、実際の開始日を記載してください", req:true},
-          h(Inp,{type:"date",value:v.originalDate,onChange:e=>s("originalDate",e.target.value)})
+          h(Inp,{type:"date",value:v.newDate,onChange:e=>s("newDate",e.target.value)})
         ),
         h(F,{label:"変更後の希望休業取得予定日（終了日）",req:true},
-          h(Inp,{type:"date",value:v.newDate,onChange:e=>s("newDate",e.target.value)})
+          h(Inp,{type:"date",value:v.newEndDate,onChange:e=>s("newEndDate",e.target.value)})
         )
       ),
       h(F,{label:"変更の理由・備考", req:true},h(Txta,{placeholder:"理由を明確に記載してください",value:v.notes,onChange:e=>s("notes",e.target.value)})),
